@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Minted — Search</title>
+  <meta name="description" content="Professional coin pricing search for South African auctions." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* === Match index.html theme === */
+    :root{
+      --bg:#fff; --text:rgb(22,129,230); --muted:#6b7280; --border:#e5e7eb; --ring:rgb(22,129,230);
+      --surface:#fff; --surface-2:#fff; --shadow-1:0 1px 1px rgba(17,24,39,.04),0 2px 6px rgba(17,24,39,.06);
+      --shadow-2:0 10px 24px rgba(17,24,39,.07),0 2px 8px rgba(17,24,39,.04);
+    }
+    html, body { background: var(--bg); color: var(--text); }
+    .focus-ring:focus { outline: none; box-shadow: 0 0 0 6px var(--ring); }
+    .brand { letter-spacing: -0.02em; }
+
+    /* Components */
+    header { background:rgba(255,255,255,.85); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); }
+    .card{ border-radius:18px; border:1px solid var(--border); background:linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%); box-shadow:var(--shadow-1); }
+    .card:hover{ box-shadow:var(--shadow-2); }
+    .card-header{ padding:.9rem 1rem; border-bottom:1px solid var(--border); background:rgba(255,255,255,.6); border-top-left-radius:18px; border-top-right-radius:18px; }
+    .card-body{ padding:1rem; color:#0f172a; }
+    .label{ font-size:.72rem; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); font-weight:700; }
+    .input{ width:100%; border-radius:14px; border:1px solid var(--border); background:#fff; color:#0f172a; padding:.55rem .8rem; }
+    .input:focus{ outline:none; box-shadow:0 0 0 3px var(--ring); border-color:var(--ring); }
+    .btn{ display:inline-flex; align-items:center; gap:.5rem; border-radius:12px; padding:.55rem .8rem; border:1px solid var(--border); background:#fff; color:#0f172a; }
+    .btn-primary{ background:#0b0b0b; color:#fff; border-color:#0b0b0b; }
+    .pill,.badge{ font-size:.75rem; padding:.2rem .55rem; border-radius:9999px; background:#f3f4f6; border:1px solid var(--border); color:#0f172a; }
+    .link{ color:#0f172a; text-decoration:underline; text-underline-offset:3px; text-decoration-color:rgba(15,23,42,.25); }
+    .link:hover{ text-decoration-color:rgba(15,23,42,.6); }
+    table{ width:100%; border-collapse:separate; border-spacing:0; }
+    thead th{ position:sticky; top:0; z-index:10; background:rgba(255,255,255,.85); backdrop-filter:blur(6px); border-bottom:1px solid var(--border); font-weight:700; font-size:.78rem; color:#475569; }
+    th,td{ padding:.65rem .75rem; vertical-align:top; border-bottom:1px solid #eaeaea; }
+    tbody tr:hover td{ background:#fafafa; }
+    td.num{ font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
+    .hidden{ display:none; } .mono{ font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace; }
+    .modal-bg{ position:fixed; inset:0; background:rgba(0,0,0,.25); display:flex; align-items:center; justify-content:center; padding:1rem; z-index:50; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- HEADER (match index) -->
+  <header class="sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between">
+      <a href="/" class="brand text-xl font-extrabold tracking-tight text-black">MINTED</a>
+      <nav class="hidden md:flex items-center gap-8 text-sm text-black">
+        <a href="/search.html" class="hover:opacity-70">Search</a>
+        <a href="/#features" class="hover:opacity-70">Features</a>
+        <a href="/#pricing" class="hover:opacity-70">Pricing</a>
+        <a href="/account.html" class="hover:opacity-70">Account</a>
+      </nav>
+    </div>
+    <!-- top-centered search -->
+   
+  </header>
+
+  <main class="max-w-6xl mx-auto px-5 py-6 space-y-6">
+    <!-- Toolbar -->
+    <section class="card">
+      <div class="card-body space-y-4">
+        <div class="grid md:grid-cols-3 gap-3">
+          <div class="md:col-span-2">
+            <label class="label">Search</label>
+            <input id="q" class="input" placeholder="Try: Krugerrand PF69 · 1892 Penny · ZAR Shilling 1897" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="label">Dataset</label>
+              <select id="dataset" class="input">
+                <option value="all">All</option>
+                <option value="auction">Auctions only</option>
+                <option value="ngc">NGC only</option>
+              </select>
+            </div>
+            <div>
+              <label class="label">Rows / section</label>
+              <input id="limit" type="number" min="50" step="50" value="200" class="input" />
+            </div>
+            <div>
+              <label class="label">Sort (Matched)</label>
+              <select id="sortBy" class="input">
+                <option value="avg_price">Avg price</option>
+                <option value="sales_count">Sales count</option>
+                <option value="max_price">Max</option>
+                <option value="min_price">Min</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <details class="rounded-xl border border-[var(--border)] bg-white p-3">
+          <summary class="cursor-pointer text-sm text-slate-700">Advanced filters</summary>
+          <div class="mt-3 grid md:grid-cols-6 gap-3">
+            <div class="grid grid-cols-2 gap-2 md:col-span-2">
+              <div>
+                <label class="label">Min price</label>
+                <input id="minPrice" type="number" step="0.01" class="input" placeholder="e.g., 500" />
+              </div>
+              <div>
+                <label class="label">Max price</label>
+                <input id="maxPrice" type="number" step="0.01" class="input" placeholder="e.g., 10000" />
+              </div>
+            </div>
+            <div>
+              <label class="label">Grade contains</label>
+              <input id="gradeToken" class="input" placeholder="PF70, MS63, XF45…" />
+            </div>
+            <div>
+              <label class="label">Date range</label>
+              <select id="monthsBack" class="input">
+                <option value="all">All time</option>
+                <option value="1">Past 1 month</option>
+                <option value="3" selected>Past 3 months</option>
+                <option value="6">Past 6 months</option>
+                <option value="12">Past 12 months</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="label">Sort dir</label>
+                <select id="sortDir" class="input">
+                  <option value="desc" selected>Desc</option>
+                  <option value="asc">Asc</option>
+                </select>
+              </div>
+              <div class="flex items-end">
+                <button id="btnApply" class="btn btn-primary w-full">Apply</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Live counts -->
+        <div class="flex flex-wrap items-center gap-2 text-sm">
+          <span class="text-slate-500">Showing</span>
+          <span id="countAgg" class="pill">Matched: 0</span>
+          <span id="countAuction" class="pill">Auctions: 0</span>
+          <span id="countNcg" class="pill">NGC: 0</span>
+          <span class="ml-2 text-slate-300">|</span>
+          <span id="badgeAuctionCount" class="badge">Auctions: 0</span>
+          <span id="badgeNcgCount" class="badge">NGC: 0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Matched -->
+    <section class="card">
+      <div class="card-header flex items-center justify-between">
+        <h3 class="font-semibold text-black">Matched (Auction groups)</h3>
+        <div class="text-sm text-slate-500" id="aggTiming"></div>
+      </div>
+      <div class="card-body">
+        <div class="relative overflow-auto max-h-[65vh] rounded-xl border border-[var(--border)]">
+          <table id="tblAgg">
+            <thead class="text-slate-600 text-xs">
+              <tr>
+                <th class="w-48">Key</th>
+                <th class="w-16">Year</th>
+                <th class="w-20">Denom</th>
+                <th class="w-16">Desig</th>
+                <th class="w-16">Color</th>
+                <th class="w-16 text-right">Sales</th>
+                <th class="w-24 text-right">Avg</th>
+                <th class="w-24 text-right">Min</th>
+                <th class="w-24 text-right">Max</th>
+                <th class="w-24">More</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="aggMore" class="mt-3 text-center hidden">
+          <button class="btn" id="btnMoreAgg">Show more…</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Auctions -->
+    <section class="card">
+      <div class="card-header flex items-center justify-between">
+        <h3 class="font-semibold text-black">Auction results</h3>
+        <div class="text-sm text-slate-500" id="auctionTiming"></div>
+      </div>
+      <div class="card-body">
+        <div class="relative overflow-auto max-h-[55vh] rounded-xl border border-[var(--border)]">
+          <table id="tblAuction">
+            <thead class="text-slate-600 text-xs">
+              <tr>
+                <th class="w-28">Date</th>
+                <th>Title</th>
+                <th class="w-28">Sold Price (Inc. Com)</th>
+                <th class="w-28">Grade hits</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="auctionMore" class="mt-3 text-center hidden">
+          <button class="btn" id="btnMoreAuctions">Show more…</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- NGC -->
+    <section class="card">
+      <div class="card-header flex items-center justify-between">
+        <h3 class="font-semibold text-black">NGC results</h3>
+        <div class="text-sm text-slate-500" id="ngcTiming"></div>
+      </div>
+      <div class="card-body">
+        <div class="relative overflow-auto max-h-[55vh] rounded-xl border border-[var(--border)]">
+          <table id="tblNcg">
+            <thead class="text-slate-600 text-xs">
+              <tr>
+                <th class="w-28">GroupID</th>
+                <th>Coin Name</th>
+                <th class="w-16">Desig.</th>
+                <th>Grades</th>
+                <th class="w-24">Grade hits</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="ngcMore" class="mt-3 text-center hidden">
+          <button class="btn" id="btnMoreNcg">Show more…</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Help modal -->
+    <div id="modal" class="modal-bg hidden">
+      <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 border border-[var(--border)] shadow-xl">
+        <div class="flex items-center justify-between">
+          <h4 class="text-lg font-semibold text-black">How it works</h4>
+          <button id="btnCloseModal" class="btn">Close</button>
+        </div>
+        <div class="text-sm text-slate-700 space-y-2">
+          <p><b>Matched</b> uses <code>/match</code> on your API to group auction sales (no NGC). Click “More info” for per-grade averages and “Show more lots”.</p>
+          <p>Auctions and NGC sections still load directly from JSON sources for browsing.</p>
+          <p class="text-xs text-slate-500">Tip: add <code>?api_key=YOUR_KEY</code> to this page (or save it on the homepage) to enable Matched groups.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Details modal -->
+    <div id="detailsModal" class="modal-bg hidden">
+      <div class="bg-white rounded-2xl max-w-3xl w-full p-6 space-y-4 border border-[var(--border)] shadow-xl max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <div>
+            <h4 id="detTitle" class="text-lg font-semibold text-black">Details</h4>
+            <div id="detMeta" class="text-sm text-slate-600"></div>
+          </div>
+          <button id="btnCloseDetails" class="btn">Close</button>
+        </div>
+
+        <div id="detStats" class="grid grid-cols-2 md:grid-cols-5 gap-3 text-sm"></div>
+
+        <div>
+          <h5 class="font-semibold mb-2">Per-grade averages (shown)</h5>
+          <div class="relative overflow-auto max-h-[35vh] rounded-xl border border-[var(--border)]">
+            <table class="w-full">
+              <thead>
+                <tr><th>Grade</th><th class="num">Count</th><th class="num">Avg</th><th class="num">Min</th><th class="num">Max</th></tr>
+              </thead>
+              <tbody id="detGrades"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h5 class="font-semibold mb-2">Top lots (shown)</h5>
+          <div class="relative overflow-auto max-h-[35vh] rounded-xl border border-[var(--border)]">
+            <table class="w-full">
+              <thead>
+                <tr>
+                  <th>Date Sold</th>
+                  <th>Title</th>
+                  <th class="num">Sold Price (Inc. Com)</th>
+                  <th>Grade</th>
+                  <th>Auction House</th>
+                  <th>View</th>
+                </tr>
+              </thead>
+              <tbody id="detTopLots"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h5 class="font-semibold">All lots (shown)</h5>
+            <div class="text-sm text-slate-500" id="detLotsInfo"></div>
+          </div>
+          <div class="relative overflow-auto max-h-[35vh] rounded-xl border border-[var(--border)]">
+            <table class="w-full">
+              <thead>
+                <tr>
+                  <th>Date Sold</th>
+                  <th>Title</th>
+                  <th class="num">Sold Price (Inc. Com)</th>
+                  <th>Grade</th>
+                  <th>Auction House</th>
+                  <th>View</th>
+                </tr>
+              </thead>
+              <tbody id="detLots"></tbody>
+            </table>
+          </div>
+          <div class="mt-3 text-center">
+            <button id="btnLoadMoreLots" class="btn">Show more lots…</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+  // ======= Config =======
+  const API_BASE = new URLSearchParams(location.search).get("api_base") || "https://api.minted.co.za";
+  (function captureKeyFromURL(){
+    const k = new URLSearchParams(location.search).get("api_key");
+    if (k) localStorage.setItem("minted_api_key", k);
+  })();
+  const API_KEY = localStorage.getItem("minted_api_key") || "";
+
+  const NGC_URL = "https://raw.githubusercontent.com/LonelyFrenchieOwner/NGCcoindata/main/ngc_population.json";
+  const AUCTION_URLS = [
+    "https://raw.githubusercontent.com/LonelyFrenchieOwner/AuctionSiteData/main/auction.vintageauctions.co.za_lots.json",
+    "https://raw.githubusercontent.com/LonelyFrenchieOwner/AuctionSiteData/main/auctions.bassanis.co.za_lots.json",
+    "https://raw.githubusercontent.com/LonelyFrenchieOwner/AuctionSiteData/main/bid.ewaan.co.za_lots.json"
+  ];
+
+  // ======= State =======
+  let auctionRows = []; let ngcRows = [];
+  let filteredAuction = []; let filteredNcg = [];
+  let auctionRenderLimit = 200; let ngcRenderLimit = 200;
+
+  // Matched state
+  let aggItems = []; let aggLimit = 200;
+
+  // Details modal state
+  let detKey = null; let detLotsPage = 1; const detPerPage = 50;
+  let detSeenKeys = new Set();
+  let detSeenItems = [];
+
+  // ======= DOM =======
+  const d = document; const byId = id => d.getElementById(id);
+  const qTop = byId("qTop");
+  const q = byId("q"), datasetSel = byId("dataset"), limitInput = byId("limit");
+  const minPrice = byId("minPrice"), maxPrice = byId("maxPrice");
+  const gradeToken = byId("gradeToken"), sortBySel = byId("sortBy"), sortDirSel = byId("sortDir");
+  const monthsBack = byId("monthsBack");
+
+  (function seedFromURL(){
+    const params = new URLSearchParams(location.search);
+    const get = (k) => { const v = params.get(k); return v ? decodeURIComponent(v.replace(/\+/g,' ')) : ''; };
+    const qParam = get('q'); if (qParam) { if (q) q.value = qParam; if (qTop) qTop.value = qParam; }
+    const ds = params.get('dataset');         if (ds && datasetSel) datasetSel.value = ds;
+    const lim = params.get('limit');          if (lim && limitInput) limitInput.value = lim;
+    const grade = get('grade');               if (grade && gradeToken) gradeToken.value = grade;
+    const minP = params.get('min_price');     if (minP && minPrice) minPrice.value = minP;
+    const maxP = params.get('max_price');     if (maxP && maxPrice) maxPrice.value = maxP;
+    const months = params.get('months_back'); if (months && monthsBack) monthsBack.value = months;
+    const sortBy = params.get('sort_by');     if (sortBy && sortBySel) sortBySel.value = sortBy;
+    const sortDir = params.get('sort_dir');   if (sortDir && sortDirSel) sortDirSel.value = sortDir;
+  })();
+
+  const countAgg = byId("countAgg"), countAuction = byId("countAuction"), countNcg = byId("countNcg");
+  const badgeAuctionCount = byId("badgeAuctionCount"), badgeNcgCount = byId("badgeNcgCount");
+  const tblAuctionBody = d.querySelector("#tblAuction tbody");
+  const tblNcgBody = d.querySelector("#tblNcg tbody");
+  const tblAggBody = d.querySelector("#tblAgg tbody");
+  const auctionTiming = byId("auctionTiming"), ngcTiming = byId("ngcTiming"), aggTiming = byId("aggTiming");
+  const auctionMore = byId("auctionMore"), ngcMore = byId("ngcMore"), aggMore = byId("aggMore");
+  const btnMoreAuctions = byId("btnMoreAuctions"), btnMoreNcg = byId("btnMoreNcg"), btnMoreAgg = byId("btnMoreAgg");
+  const btnExportJson = byId("btnExportJson"), btnHelp = byId("btnHelp");
+  const modal = byId("modal"), btnCloseModal = byId("btnCloseModal");
+  const detailsModal = byId("detailsModal"), btnCloseDetails = byId("btnCloseDetails");
+  const detTitle = byId("detTitle"), detMeta = byId("detMeta"), detStats = byId("detStats");
+  const detGrades = byId("detGrades"), detTopLots = byId("detTopLots"), detLots = byId("detLots");
+  const detLotsInfo = byId("detLotsInfo"), btnLoadMoreLots = byId("btnLoadMoreLots");
+
+  // ======= Utils =======
+  const num = v => (v==null || isNaN(v)) ? "" : Number(v).toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2});
+  function parseNumber(v){ if(v==null) return null; if(typeof v==="number") return v; const n=parseFloat(String(v).replace(/[^0-9.\-]/g,"")); return isNaN(n)?null:n; }
+  function escapeHtml(str){
+    return String(str)
+      .replace(/&/g,"&amp;")
+      .replace(/</g,"&lt;")
+      .replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;");
+  }
+  function textMatch(haystack, query){ if(!query) return true; if(!haystack) return false; const tokens=query.toLowerCase().split(/\s+/).filter(Boolean); const lower=haystack.toLowerCase(); return tokens.every(t=>lower.includes(t)); }
+
+  function denomToken(text=""){
+    const t = String(text).toUpperCase();
+    if(/\b1\s?CENT\b|\b1C\b/.test(t)) return "1C";
+    if(/\b2\s?CENTS?\b|\b2C\b/.test(t)) return "2C";
+    if(/\b5\s?CENTS?\b|\b5C\b/.test(t)) return "5C";
+    if(/\b10\s?CENTS?\b|\b10C\b/.test(t)) return "10C";
+    if(/\b20\s?CENTS?\b|\b20C\b/.test(t)) return "20C";
+    if(/\b50\s?CENTS?\b|\b50C\b/.test(t)) return "50C";
+    if(/\bR1\b|\b1\s*RAND\b/.test(t)) return "1R";
+    if(/\bR2\b|\b2\s*RAND\b/.test(t)) return "2R";
+    if(/\bR5\b|\b5\s*RAND\b/.test(t)) return "5R";
+    if(/\b5\s*SHILLINGS?\b/.test(t)) return "5SH";
+    if(/\b2\s*SHILLINGS?\b|\bFLORIN\b/.test(t)) return "2SH";
+    if(/\b6\s*PENCE\b|\bSIXPENCE\b/.test(t)) return "6D";
+    if(/\bPENNY\b|\b1\s*PENNY\b/.test(t)) return "1D";
+    if(/KRUGERRAND/.test(t)) return "KRUG";
+    return null;
+  }
+
+  function withinMonthsDate(dateStr, months){
+    if(!months || months === "all") return true;
+    if(!dateStr) return false;
+    const d = new Date(dateStr + "T00:00:00Z");
+    if(isNaN(d)) return false;
+    const now = new Date();
+    const cutoff = new Date(now);
+    cutoff.setHours(0,0,0,0);
+    cutoff.setMonth(now.getMonth() - Number(months));
+    return d >= cutoff;
+  }
+
+  function guessSource(url=""){
+    if(!url) return "other";
+    const u = url.toLowerCase();
+    if(u.includes("bassanis")) return "bassanis";
+    if(u.includes("vintageauctions")) return "vintage";
+    if(u.includes("ewaan")) return "ewaan";
+    return "other";
+  }
+
+  function priceWithCommission(row){
+    if(row.sold_price == null) return null;
+    let multiplier = 1.0;
+    if(row.source === "bassanis") multiplier = 1.20;
+    else if(row.source === "vintage") multiplier = 1.15;
+    return row.sold_price * multiplier;
+  }
+
+  function lotMatchesModalFilters(s){
+    const query = q?.value?.trim() || "";
+    if (query) {
+      const hay = [s.title, s.grade, s.denom, s.desig, s.color, s.hern, s.lang].filter(Boolean).join(" ");
+      if (!textMatch(hay, query)) return false;
+    }
+    const gradeNeedle = (gradeToken?.value || "").trim().toUpperCase().replace(/\s+/g,"");
+    if (gradeNeedle) {
+      const g = String(s.grade || "").toUpperCase().replace(/\s+/g,"");
+      if (!g.includes(gradeNeedle)) return false;
+    }
+    const months = monthsBack?.value || "all";
+    if (!withinMonthsDate(s.sold_date, months)) return false;
+
+    const price = priceWithCommission({ ...s, source: guessSource(s.url), sold_price: parseNumber(s.sold_price) });
+    const minP = parseNumber(minPrice?.value), maxP = parseNumber(maxPrice?.value);
+    if (minP != null && (price == null || price < minP)) return false;
+    if (maxP != null && (price == null || price > maxP)) return false;
+
+    return true;
+  }
+
+  // ======= Data loading =======
+  async function loadNcg(){
+    try{
+      if (badgeNcgCount) badgeNcgCount.textContent="NGC: loading…";
+      const res=await fetch(NGC_URL,{cache:"no-store"}); if(!res.ok) throw new Error("Failed NGC "+res.status);
+      const raw=await res.json();
+      ngcRows = raw.map(o=>{
+        const gradesSummary=(o.Grades||[]).map(g=>`${g.Grade}:${g.Count}`).join(" ");
+        const searchText=[o["Coin Name"]||"", o.Designation||"", gradesSummary].join(" ");
+        return {_type:"ngc", GroupID:o.GroupID??"", CoinName:o["Coin Name"]||"", Designation:(o.Designation||"").toUpperCase(), Grades:o.Grades||[], gradeTokens:(o.Grades||[]).map(g=>String(g.Grade).toUpperCase().replace(/\s+/g,"")), searchText};
+      });
+      if (badgeNcgCount) badgeNcgCount.textContent=`NGC: ${ngcRows.length.toLocaleString()}`;
+    }catch(err){ console.error(err); if (badgeNcgCount) badgeNcgCount.textContent="NGC: error"; }
+  }
+
+  async function loadAuctions(){
+    if (badgeAuctionCount) badgeAuctionCount.textContent="Auctions: loading…";
+    auctionRows = [];
+    for(const url of AUCTION_URLS){
+      try{
+        const res=await fetch(url,{cache:"no-store"}); if(!res.ok) throw new Error("Failed "+url);
+        const raw=await res.json();
+        const rows = raw.map(lot=>{
+          const source = url.includes("bassanis") ? "bassanis" :
+                         url.includes("vintageauctions") ? "vintage" :
+                         url.includes("ewaan") ? "ewaan" : "other";
+          const year=(String(lot.title||"").match(/\b(18|19|20)\d{2}\b/)||[])[0]||null;
+          const denom = denomToken(lot.title || "");
+          const gradeTokens=[]; const rg=/\b(PF|PR|MS|XF|AU|PL)\s*([0-9]{1,2})\b/gi; let m;
+          while((m=rg.exec(lot.title||""))!==null){gradeTokens.push((m[1]+m[2]).toUpperCase());}
+          return {
+            source, _type:"auction", row_id:lot.row_id, title:lot.title,
+            sold_price:parseNumber(lot.sold_price), sold_date:lot.sold_date, url:lot.url,
+            searchText:[lot.row_id, lot.title, lot.sold_price, lot.url].join(" "),
+            gradeTokens, year, denom,
+          };
+        });
+        auctionRows = auctionRows.concat(rows);
+      }catch(err){ console.error("Error loading auction JSON:", err); }
+    }
+    if (badgeAuctionCount) badgeAuctionCount.textContent=`Auctions: ${auctionRows.length.toLocaleString()}`;
+  }
+
+  // ======= Matched (via API) — NO client cache =======
+ function buildMatchURL(limitOverride=null){
+  const params = new URLSearchParams();
+  const qv = q?.value?.trim(); if(qv) params.set("q", qv);
+  const minP = parseNumber(minPrice?.value); if(minP!=null) params.set("min_price", minP);
+  const maxP = parseNumber(maxPrice?.value); if(maxP!=null) params.set("max_price", maxP);
+  const grade = (gradeToken?.value||"").trim(); if(grade) params.set("grade_contains", grade);
+  const months = monthsBack?.value; if(months && months !== "all") params.set("months_back", months);
+
+  // NEW: ask server to return commission-adjusted stats if it supports it
+  params.set("inc_commission", "1");
+
+  params.set("limit", limitOverride ?? aggLimit);
+  params.set("sort_by", sortBySel?.value || "avg_price");
+  params.set("sort_dir", sortDirSel?.value || "desc");
+  if(API_KEY) params.set("api_key", API_KEY);
+  return `${API_BASE}/match?${params.toString()}`;
+}
+
+
+  async function fetchAgg(){
+    const t0 = performance.now();
+    const url = buildMatchURL();
+    try {
+      const res = await fetch(url, {mode:"cors"});
+      if (!res.ok){
+        aggItems = [];
+        renderAgg();
+        if (aggTiming) aggTiming.textContent = (res.status===401||res.status===403) ? "Unauthorized (check API key)" : "Match error";
+        if (aggMore) aggMore.classList.add("hidden");
+        return;
+      }
+const data = await res.json();
+aggItems = data.items || data.matches || [];
+
+// ➜ Update the pill
+if (countAgg) countAgg.textContent = `Matched: ${data.count ?? aggItems.length}`;
+
+renderAgg();
+      aggItems = data.items || data.matches || [];
+      renderAgg();
+      const t1 = performance.now();
+      if (aggTiming) aggTiming.textContent = `${Math.min(aggItems.length, aggLimit)}/${data.count ?? aggItems.length} shown — ${(t1-t0).toFixed(1)}ms`;
+      if (aggMore) aggMore.classList.toggle("hidden", (data.count ?? aggItems.length) <= aggLimit);
+    } catch (err) {
+      console.error(err);
+      aggItems = [];
+      renderAgg();
+      if (aggTiming) aggTiming.textContent = "Match error";
+      if (aggMore) aggMore.classList.add("hidden");
+    }
+  }
+
+function renderAgg(){
+  if (!tblAggBody) return;
+  const rows = aggItems.slice(0, aggLimit);
+
+  tblAggBody.innerHTML = rows.map(r=>{
+    const key = r.key || [r.year, r.lang, r.pattern?"PATTERN":"", r.hern?("HERN-"+r.hern):"", r.denom, r.desig, r.color].filter(Boolean).join("|");
+    return `<tr data-agg-key="${escapeHtml(key)}">
+      <td class="mono">${escapeHtml(key)}</td>
+      <td>${escapeHtml(r.year||"")}</td>
+      <td>${escapeHtml(r.denom||"")}</td>
+      <td>${escapeHtml(r.desig||"")}</td>
+      <td>${escapeHtml(r.color||"")}</td>
+      <td class="num"><span class="js-sales">${(r.sales_count??"")}</span></td>
+      <td class="num"><span class="js-avg">${num(r.avg_price)}</span></td>
+      <td class="num"><span class="js-min">${num(r.min_price)}</span></td>
+      <td class="num"><span class="js-max">${num(r.max_price)}</span></td>
+      <td><button class="btn" data-key="${escapeHtml(key)}">More info</button></td>
+    </tr>`;
+  }).join("");
+
+  // wire up “More info”
+  tblAggBody.querySelectorAll("button[data-key]").forEach(btn=>{
+    btn.addEventListener("click", ()=> openDetails(btn.getAttribute("data-key")));
+  });
+
+  // NEW: re-compute the numbers for visible rows when filters are active
+  maybeHydrateAggRows();
+}
+// ===== Hydration for Matched rows (client-only consistency with modal) =====
+
+// cache: avoid refetching same key under same filters
+const aggHydrateCache = new Map();
+
+function currentFilterSig(){
+  return JSON.stringify({
+    q: q?.value?.trim() || "",
+    grade: (gradeToken?.value||"").trim(),
+    months: monthsBack?.value || "all",
+    minP: parseNumber(minPrice?.value),
+    maxP: parseNumber(maxPrice?.value)
+  });
+}
+
+function filtersActive(){
+  return Boolean(
+    (q && q.value.trim()) ||
+    (gradeToken && gradeToken.value.trim()) ||
+    (minPrice && minPrice.value) ||
+    (maxPrice && maxPrice.value) ||
+    (monthsBack && monthsBack.value && monthsBack.value !== "all")
+  );
+}
+
+function applyStatsToRow(tr, s){
+  const sales = tr.querySelector(".js-sales");
+  const avg = tr.querySelector(".js-avg");
+  const min = tr.querySelector(".js-min");
+  const max = tr.querySelector(".js-max");
+  if (sales) sales.textContent = s.sales ?? "";
+  if (avg)   avg.textContent   = num(s.avg);
+  if (min)   min.textContent   = num(s.min);
+  if (max)   max.textContent   = num(s.max);
+}
+
+async function fetchAllLotsForKey(key){
+  // Pull every page for this key (up to a safety cap)
+  const items = [];
+  const perPage = 500;          // backend may cap; 500 is a safe default
+  const hardCap = 5000;         // safety to prevent runaway
+  let page = 1, total = null;
+
+  while (items.length < hardCap) {
+    const params = new URLSearchParams({ page:String(page), per_page:String(perPage) });
+    if(API_KEY) params.set("api_key", API_KEY);
+    const months = monthsBack?.value; if(months && months !== "all") params.set("months_back", months);
+    const url = `${API_BASE}/match/${encodeURIComponent(key)}/lots?${params.toString()}`;
+
+    const res = await fetch(url, {mode:"cors"});
+    if (!res.ok) break;
+    const data = await res.json();
+    const pageItems = data.items || [];
+    items.push(...pageItems);
+
+    total = data.total ?? total;
+    const haveAll = total != null ? items.length >= total : pageItems.length < perPage;
+    if (haveAll) break;
+
+    page += 1;
+  }
+  return items;
+}
+
+async function hydrateRow(tr){
+  const key = tr.getAttribute("data-agg-key");
+  if (!key) return;
+
+  const sig = key + "||" + currentFilterSig();
+  if (aggHydrateCache.has(sig)) {
+    applyStatsToRow(tr, aggHydrateCache.get(sig));
+    return;
+  }
+
+  try{
+    const rawItems = await fetchAllLotsForKey(key);
+
+    // reuse your modal’s filter + commission logic
+    const filtered = rawItems.filter(lotMatchesModalFilters).map(s=>{
+      const source = guessSource(s.url);
+      const priceC = priceWithCommission({ ...s, source, sold_price: parseNumber(s.sold_price) });
+      return { ...s, priceC };
+    });
+
+    const prices = filtered.map(x=>x.priceC).filter(v=>v!=null && !isNaN(v));
+    const stats = {
+      sales: prices.length,
+      avg: prices.length ? prices.reduce((a,b)=>a+b,0)/prices.length : null,
+      min: prices.length ? Math.min(...prices) : null,
+      max: prices.length ? Math.max(...prices) : null,
+    };
+
+    aggHydrateCache.set(sig, stats);
+    applyStatsToRow(tr, stats);
+  }catch(e){
+    console.error("hydrateRow error", e);
+  }
+}
+
+function maybeHydrateAggRows(){
+  if (!filtersActive()) return; // leave server numbers if no filters are applied
+  const trs = tblAggBody?.querySelectorAll("tr[data-agg-key]") || [];
+  trs.forEach(tr => hydrateRow(tr));
+}
+
+  // ======= Modal helpers (stats from shown items) =======
+  function recomputeModalStats(){
+    const prices = detSeenItems.map(x=>x.priceC).filter(v=>v!=null && !isNaN(v));
+    const count = prices.length;
+    const avg = count ? prices.reduce((a,b)=>a+b,0)/count : null;
+    const min = count ? Math.min(...prices) : null;
+    const max = count ? Math.max(...prices) : null;
+
+    if (detStats) detStats.innerHTML = `
+      <div><div class="text-xs text-slate-500">Sales</div><div class="font-semibold">${count}</div></div>
+      <div><div class="text-xs text-slate-500">Avg</div><div class="font-semibold">${num(avg)}</div></div>
+      <div><div class="text-xs text-slate-500">Min</div><div class="font-semibold">${num(min)}</div></div>
+      <div><div class="text-xs text-slate-500">Max</div><div class="font-semibold">${num(max)}</div></div>
+    `;
+
+    const byGrade = new Map();
+    for(const it of detSeenItems){
+      const g = (it.grade||"").trim()||"(unknown)";
+      const arr = byGrade.get(g) || [];
+      if(it.priceC!=null && !isNaN(it.priceC)) arr.push(it.priceC);
+      byGrade.set(g, arr);
+    }
+    if (detGrades) {
+      const gradeRows = [...byGrade.entries()].map(([g, arr])=>{
+        const c = arr.length;
+        const gavg = c ? arr.reduce((a,b)=>a+b,0)/c : null;
+        const gmin = c ? Math.min(...arr) : null;
+        const gmax = c ? Math.max(...arr) : null;
+        return `<tr><td>${escapeHtml(g)}</td><td class="num">${c}</td><td class="num">${num(gavg)}</td><td class="num">${num(gmin)}</td><td class="num">${num(gmax)}</td></tr>`;
+      }).sort((a,b)=>a[0].localeCompare(b[0]));
+      detGrades.innerHTML = gradeRows.join("");
+    }
+
+    const top = detSeenItems
+      .filter(x=>x.priceC!=null && !isNaN(x.priceC))
+      .sort((a,b)=>b.priceC - a.priceC)
+      .slice(0,10);
+
+    if (detTopLots) detTopLots.innerHTML = top.map(s=>{
+      const house = s.source==="bassanis" ? "Bassanis" : s.source==="vintage" ? "Vintage" : s.source==="ewaan" ? "Ewaan" : "Other";
+      return `
+        <tr>
+          <td class="mono text-xs">${escapeHtml(s.sold_date||"")}</td>
+          <td>${escapeHtml(s.title||"")}</td>
+          <td class="num">${num(s.priceC)}</td>
+          <td>${escapeHtml(s.grade||"")}</td>
+          <td>${house}</td>
+          <td>${s.url?`<a class="link" target="_blank" href="${s.url}">View Lot</a>`:""}</td>
+        </tr>`;
+    }).join("");
+  }
+
+  // ======= Details modal =======
+  async function openDetails(key){
+    detKey = key; detLotsPage = 1;
+    detSeenKeys = new Set(); detSeenItems = [];
+    if (detLots) detLots.innerHTML = "";
+    if (detTopLots) detTopLots.innerHTML = "";
+    if (detGrades) detGrades.innerHTML = "";
+    if (detLotsInfo) detLotsInfo.textContent = "Loading…";
+    if (detailsModal) detailsModal.classList.remove("hidden");
+
+    try{
+      const params = new URLSearchParams();
+      if(API_KEY) params.set("api_key", API_KEY);
+      const months = monthsBack?.value; if(months && months !== "all") params.set("months_back", months);
+      const url = `${API_BASE}/match/${encodeURIComponent(key)}?${params.toString()}`;
+      const res = await fetch(url, {mode:"cors"});
+      if(res.ok){
+        const data = await res.json();
+        if (detTitle) detTitle.textContent = data.key;
+        if (detMeta) detMeta.innerHTML = [
+          data.meta?.year, data.meta?.lang, data.meta?.pattern?"PATTERN":"", data.meta?.hern?("HERN-"+data.meta.hern):"", data.meta?.denom, data.meta?.desig, data.meta?.color
+        ].filter(Boolean).join(" · ");
+      }
+    }catch(e){ console.error(e); }
+
+    await loadMoreLots(true);
+  }
+
+  async function loadMoreLots(reset=false){
+    if(!detKey) return;
+    if(reset){ detLotsPage = 1; if (detLots) detLots.innerHTML=""; }
+
+    const params = new URLSearchParams({ page:String(detLotsPage), per_page:String(detPerPage) });
+    if(API_KEY) params.set("api_key", API_KEY);
+    const months = monthsBack?.value; if(months && months !== "all") params.set("months_back", months);
+    const url = `${API_BASE}/match/${encodeURIComponent(detKey)}/lots?${params.toString()}`;
+
+    try{
+      const res = await fetch(url, {mode:"cors"});
+      if(!res.ok){ if (detLotsInfo) detLotsInfo.textContent = "Error loading lots"; return; }
+      const data = await res.json();
+      const rawItems = data.items || [];
+
+      const filtered = rawItems.filter(lotMatchesModalFilters);
+
+      const toRender = [];
+      for (const s of filtered) {
+        const key = s.row_id || s.url || `${s.sold_date}|${s.title}`;
+        if (!detSeenKeys.has(key)) {
+          detSeenKeys.add(key);
+          const source = guessSource(s.url);
+          const priceC = priceWithCommission({ ...s, source, sold_price: parseNumber(s.sold_price) });
+          toRender.push({ ...s, source, priceC });
+          detSeenItems.push({ ...s, source, priceC });
+        }
+      }
+
+      if (detLots) detLots.insertAdjacentHTML("beforeend", toRender.map(s=>{
+        const house = s.source === "bassanis" ? "Bassanis"
+                   : s.source === "vintage"  ? "Vintage"
+                   : s.source === "ewaan"    ? "Ewaan"   : "Other";
+        return `
+          <tr>
+            <td class="mono text-xs">${escapeHtml(s.sold_date||"")}</td>
+            <td>${escapeHtml(s.title||"")}</td>
+            <td class="num">${num(s.priceC)}</td>
+            <td>${escapeHtml(s.grade||"")}</td>
+            <td>${house}</td>
+            <td>${s.url?`<a class="link" target="_blank" href="${s.url}">View Lot</a>`:""}</td>
+          </tr>`;
+      }).join(""));
+
+      const shown = detLots ? detLots.querySelectorAll("tr").length : 0;
+      const pageMatches = toRender.length;
+      const pageTotal = rawItems.length;
+      if (detLotsInfo) detLotsInfo.textContent = `${shown} shown — page ${data.page}: ${pageMatches}/${pageTotal} matched`;
+
+      const moreLeft = (data.page * data.per_page) < (data.total || 0);
+      if (btnLoadMoreLots){
+        btnLoadMoreLots.disabled = !moreLeft;
+        btnLoadMoreLots.textContent = moreLeft ? "Show more lots…" : "No more";
+      }
+      if (moreLeft) detLotsPage += 1;
+
+      recomputeModalStats();
+    }catch(e){ console.error(e); if (detLotsInfo) detLotsInfo.textContent = "Error loading lots"; }
+  }
+
+  // ======= Filtering & Rendering (Auctions/NGC) =======
+  function applyFilters(){
+    const limit = Math.max(50, parseInt(limitInput?.value||"200"));
+    auctionRenderLimit = limit; ngcRenderLimit = limit; aggLimit = limit;
+
+    const query = q?.value?.trim() || "";
+    const ds = datasetSel?.value || "all";
+
+    const minP = parseNumber(minPrice?.value);
+    const maxP = parseNumber(maxPrice?.value);
+    const grade = (gradeToken?.value||"").trim().toUpperCase().replace(/\s+/g,"");
+    const months = (monthsBack?.value || "all");
+
+    const qYear = (query.match(/\b(18|19|20)\d{2}\b/)||[])[0] || null;
+    const qDenom = denomToken(query || "");
+
+    filteredAuction = auctionRows.filter(r=>{
+      if(ds === "ngc") return false;
+      if(!textMatch(r.searchText, query)) return false;
+      if(qYear && r.year !== qYear) return false;
+      if(qDenom && r.denom !== qDenom) return false;
+      if(minP != null && (r.sold_price == null || r.sold_price < minP)) return false;
+      if(maxP != null && (r.sold_price == null || r.sold_price > maxP)) return false;
+      if(grade && !(r.gradeTokens||[]).some(gt=>gt.includes(grade))) return false;
+      if(!withinMonthsDate(r.sold_date, months)) return false;
+      return true;
+    });
+
+    filteredAuction.sort((a,b)=>{
+      const da = a.sold_date ? new Date(a.sold_date) : 0;
+      const db = b.sold_date ? new Date(b.sold_date) : 0;
+      return db - da;
+    });
+
+    renderAuctions();
+
+    filteredNcg = ngcRows.filter(r=>{
+      if(ds === "auction") return false;
+      if(!textMatch(r.searchText, query)) return false;
+      if(grade && !r.gradeTokens.some(gt=>gt.includes(grade))) return false;
+      return true;
+    });
+    renderNcg();
+
+    // Always fetch Matched (no client cache)
+    fetchAgg();
+
+    if (countAuction) countAuction.textContent = `Auctions: ${filteredAuction.length.toLocaleString()}`;
+    if (countNcg) countNcg.textContent = `NGC: ${filteredNcg.length.toLocaleString()}`;
+  }
+
+  function renderAuctions(){
+    if (!tblAuctionBody) return;
+    const rows = filteredAuction.slice(0, auctionRenderLimit);
+    tblAuctionBody.innerHTML = rows.map(r=>{
+      const gradeHits=(r.gradeTokens||[]).join(" ");
+      return `<tr>
+        <td class="num">${escapeHtml(r.sold_date || "")}</td>
+        <td><a class="link" href="${r.url||"#"}" target="_blank">${escapeHtml(r.title||"")}</a></td>
+        <td class="num">${r.sold_price!=null?num(priceWithCommission(r)):""}</td>
+        <td class="text-xs text-gray-600">${gradeHits}</td>
+      </tr>`;
+    }).join("");
+    if (auctionTiming) auctionTiming.textContent = `${rows.length}/${filteredAuction.length} shown`;
+    if (auctionMore) auctionMore.classList.toggle("hidden", filteredAuction.length <= auctionRenderLimit);
+  }
+
+  function renderNcg(){
+    if (!tblNcgBody) return;
+    const rows = filteredNcg.slice(0, ngcRenderLimit);
+    tblNcgBody.innerHTML = rows.map(r=>{
+      const grades = (r.Grades || []).map(g => `<span class="pill">${escapeHtml(g.Grade)}: ${g.Count}</span>`).join(" ");
+      const gradeHits = r.gradeTokens.join(" ");
+      return `<tr>
+        <td class="text-xs text-gray-500 mono">${r.GroupID || ""}</td>
+        <td>${escapeHtml(r.CoinName || "")}</td>
+        <td>${escapeHtml(r.Designation || "")}</td>
+        <td class="space-x-1">${grades}</td>
+        <td class="text-xs text-gray-600">${gradeHits}</td>
+      </tr>`;
+    }).join("");
+    if (ngcTiming) ngcTiming.textContent = `${rows.length}/${filteredNcg.length} shown`;
+    if (ngcMore) ngcMore.classList.toggle("hidden", filteredNcg.length <= ngcRenderLimit);
+  }
+
+  // ======= Events (defensive) =======
+  const on = (el, ev, fn) => { if(el) el.addEventListener(ev, fn); };
+  on(byId("btnApply"), "click", applyFilters);
+
+  [q, datasetSel, limitInput, minPrice, maxPrice, gradeToken, sortBySel, sortDirSel, monthsBack].forEach(el => {
+    if(!el) return;
+    on(el, "change", applyFilters);
+    on(el, "keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); applyFilters(); } });
+  });
+
+  on(btnMoreAuctions, "click", () => { auctionRenderLimit += Math.max(50, parseInt(limitInput?.value || "200")); renderAuctions(); });
+  on(btnMoreNcg, "click", () => { ngcRenderLimit += Math.max(50, parseInt(limitInput?.value || "200")); renderNcg(); });
+  on(btnMoreAgg, "click", async () => { aggLimit += Math.max(50, parseInt(limitInput?.value || "200")); await fetchAgg(); });
+
+  on(btnHelp, "click", () => modal?.classList.remove("hidden"));
+  on(btnCloseModal, "click", () => modal?.classList.add("hidden"));
+  on(modal, "click", (e) => { if (e.target === modal) modal?.classList.add("hidden"); });
+
+  on(btnCloseDetails, "click", () => detailsModal?.classList.add("hidden"));
+  on(detailsModal, "click", (e) => { if (e.target === detailsModal) detailsModal?.classList.add("hidden"); });
+  on(btnLoadMoreLots, "click", () => loadMoreLots(false));
+
+  on(btnExportJson, "click", () => {
+    const blob = new Blob([JSON.stringify({ matched: aggItems, auctions: filteredAuction, ngc: filteredNcg }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "coin_results.json"; a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // ======= Init =======
+  (async function init(){
+    await loadAuctions();
+    await loadNcg();
+    applyFilters();
+  })();
+  </script>
+</body>
+</html>

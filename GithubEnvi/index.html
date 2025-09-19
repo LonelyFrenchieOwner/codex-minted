@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Minted — Professional Coin Search</title>
+  <meta name="description" content="Professional coin pricing search for South African auctions." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{ --bg:#fff; --text:rgb(22, 129, 230); --muted:#6b7280; --border:#e5e7eb; --ring:rgb(22, 129, 230); }
+    html, body { background: var(--bg); color: var(--text); }
+    .focus-ring:focus { outline: none; box-shadow: 0 0 0 6px var(--ring); }
+    .smooth { transition: all .18s ease; }
+    .brand { letter-spacing: -0.02em; }
+    .placeholder-typing { font-variant-ligatures: none; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-black selection:text-white">
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between">
+      <a href="/" class="brand text-xl font-extrabold tracking-tight">MINTED</a>
+      <nav class="hidden md:flex items-center gap-8 text-sm">
+        <a href="/search.html" class="hover:opacity-70 smooth">Search</a>
+        <a href="#features" class="hover:opacity-70 smooth">Features</a>
+        <a href="#pricing" class="hover:opacity-70 smooth">Pricing</a>
+        <a href="/account.html" class="hover:opacity-70 smooth">Account</a>
+      </nav>
+    </div>
+    <!-- Top-centered search -->
+    <div class="max-w-3xl mx-auto px-5 pb-5">
+      <form action="/search.html" method="GET" class="relative" aria-label="Site search">
+        <input id="qTop" name="q" type="search" autocomplete="off"
+               class="w-full rounded-xl bg-white text-black placeholder-black/40 border border-[var(--border)] px-5 py-4 pr-24 focus-ring placeholder-typing text-[17px] font-medium"
+               placeholder="Search for coins..." aria-label="Search query" />
+        <button type="submit"
+                class="absolute right-1 top-1 bottom-1 px-4 rounded-lg bg-black text-white text-sm font-semibold smooth hover:opacity-90">
+          Search
+        </button>
+      </form>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="max-w-6xl mx-auto px-5 pt-14 pb-8">
+      <h1 class="text-4xl md:text-5xl font-extrabold leading-tight tracking-tight">
+        Professional coin search & pricing.
+      </h1>
+      <p class="mt-4 text-lg text-[var(--muted)] max-w-2xl">
+        Instant results from verified South African auction sources.
+      </p>
+      <div class="mt-8">
+        <a href="/search.html" class="inline-flex items-center px-5 py-3 bg-black text-white rounded-xl text-sm font-semibold smooth hover:opacity-90">Open Search</a>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features" class="max-w-6xl mx-auto px-5 py-10">
+      <div class="grid gap-6 md:grid-cols-3">
+        <!-- Web App -->
+        <div class="rounded-2xl border border-[var(--border)] p-6 hover:-translate-y-0.5 hover:shadow-sm smooth">
+          <div class="text-sm uppercase tracking-widest text-[var(--muted)]">Web</div>
+          <h3 class="mt-2 text-xl font-semibold">Clean search</h3>
+          <p class="mt-2 text-[var(--muted)] text-sm">
+            Fast, readable results with title, sold price (incl. fees), date, house, and source link.
+          </p>
+          <ul class="mt-4 text-sm text-[var(--muted)] space-y-1">
+            <li>• Keyboard shortcuts ( / focus, ↑/↓ navigate )</li>
+            <li>• Per-grade stats when available</li>
+            <li>• Export on paid plans</li>
+          </ul>
+        </div>
+
+        <!-- API -->
+        <div class="rounded-2xl border border-[var(--border)] p-6 hover:-translate-y-0.5 hover:shadow-sm smooth">
+          <div class="text-sm uppercase tracking-widest text-[var(--muted)]">API</div>
+          <h3 class="mt-2 text-xl font-semibold">For developers</h3>
+          <p class="mt-2 text-[var(--muted)] text-sm">
+            REST endpoints for search and per-grade context with stable IDs and scalable rate limits.
+          </p>
+          <ul class="mt-4 text-sm text-[var(--muted)] space-y-1">
+            <li>• `/search?q=1892+penny`</li>
+            <li>• `/grades?cert=NGC&coin=ZAR+Shilling+1897`</li>
+            <li>• API keys + IP allow-listing</li>
+          </ul>
+        </div>
+
+        <!-- App -->
+        <div class="rounded-2xl border border-[var(--border)] p-6 hover:-translate-y-0.5 hover:shadow-sm smooth">
+          <div class="text-sm uppercase tracking-widest text-[var(--muted)]">App</div>
+          <h3 class="mt-2 text-xl font-semibold">Minted app</h3>
+          <p class="mt-2 text-[var(--muted)] text-sm">
+            Same data, optimised for phone. Quick lookups at shows and shops.
+          </p>
+          <ul class="mt-4 text-sm text-[var(--muted)] space-y-1">
+            <li>• Fast search UI</li>
+            <li>• Favourites & sync</li>
+            <li>• Works with your account</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section id="pricing" class="max-w-6xl mx-auto px-5 py-12">
+      <h2 class="text-2xl font-bold">Pricing</h2>
+      <div class="mt-6 grid gap-6 md:grid-cols-3">
+        <!-- Free -->
+        <div class="rounded-2xl border border-[var(--border)] p-6 flex flex-col">
+          <div class="text-sm uppercase tracking-widest text-[var(--muted)]">Free</div>
+          <div class="mt-2 text-4xl font-extrabold tracking-tight">R0</div>
+          <ul class="mt-4 text-sm text-[var(--muted)] space-y-1">
+            <li>• Web search (2,000 results/mo)</li>
+            <li>• Basic filters</li>
+            <li>• 7-day history</li>
+          </ul>
+          <a href="/search.html" class="mt-6 inline-flex items-center justify-center px-4 py-2 bg-black text-white rounded-lg text-sm font-semibold hover:opacity-90 smooth" aria-label="Start Free">
+            Start
+          </a>
+        </div>
+
+        <!-- Collector (Most popular) -->
+        <div class="relative rounded-2xl border border-[var(--border)] p-6 flex flex-col">
+          <!-- subtle black badge -->
+          <span class="absolute -top-3 left-6 text-[11px] px-2 py-1 rounded-full bg-blue text-white/90">
+            Most popular
+          </span>
+          <div class="text-sm uppercase tracking-widest text-[var(--muted)]">Collector</div>
+          <div class="mt-2 text-4xl font-extrabold tracking-tight">
+            R149<span class="text-base font-normal text-[var(--muted)]">/mo</span>
+          </div>
+          <ul class="mt-4 text-sm text-[var(--muted)] space-y-1">
+            <li>• Unlimited web search</li>
+            <li>• CSV / JSON export</li>
+            <li>• Alerts for new matches</li>
+            <li>• 12-month history</li>
+          </ul>
+          <a href="/search.html" class="mt-6 inline-flex items-center justify-center px-4 py-2 bg-black text-white rounded-lg text-sm font-semibold hover:opacity-90 smooth" aria-label="Upgrade to Collector">
+            Upgrade
+          </a>
+        </div>
+
+        <!-- Pro -->
+        <div class="rounded-2xl border border-[var(--border)] p-6 flex flex-col">
+          <div class="text-sm uppercase tracking-widest text-[var(--muted)]">Pro</div>
+          <div class="mt-2 text-4xl font-extrabold tracking-tight">
+            R499<span class="text-base font-normal text-[var(--muted)]">/mo</span>
+          </div>
+          <ul class="mt-4 text-sm text-[var(--muted)] space-y-1">
+            <li>• Everything in Collector</li>
+            <li>• Full API access (higher rate limits)</li>
+            <li>• Priority support</li>
+            <li>• Early features & betas</li>
+          </ul>
+          <a href="mailto:hello@minted.co.za?subject=Pro%20plan" class="mt-6 inline-flex items-center justify-center px-4 py-2 bg-black text-white rounded-lg text-sm font-semibold hover:opacity-90 smooth" aria-label="Contact for Pro">
+            Contact
+          </a>
+        </div>
+      </div>
+      <p class="mt-4 text-xs text-[var(--muted)]">Prices include VAT where applicable. Annual billing available on request.</p>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="max-w-6xl mx-auto px-5 pb-16">
+      <h2 class="text-2xl font-bold">FAQ</h2>
+      <div class="mt-6 space-y-3">
+        <details class="group rounded-xl border border-[var(--border)] p-4">
+          <summary class="cursor-pointer font-medium flex items-center justify-between">
+            Where do the prices come from?
+            <span class="text-[var(--muted)] group-open:rotate-180 smooth">▾</span>
+          </summary>
+          <div class="mt-3 text-[var(--muted)] text-sm">Verified South African auction houses. Each record links back to the original lot page.</div>
+        </details>
+        <details class="group rounded-xl border border-[var(--border)] p-4">
+          <summary class="cursor-pointer font-medium flex items-center justify-between">
+            Do prices include buyer’s commission?
+            <span class="text-[var(--muted)] group-open:rotate-180 smooth">▾</span>
+          </summary>
+          <div class="mt-3 text-[var(--muted)] text-sm">Yes. We display the sold price including commissions where disclosed, and label it clearly.</div>
+        </details>
+        <details class="group rounded-xl border border-[var(--border)] p-4">
+          <summary class="cursor-pointer font-medium flex items-center justify-between">
+            Is there an API?
+            <span class="text-[var(--muted)] group-open:rotate-180 smooth">▾</span>
+          </summary>
+          <div class="mt-3 text-[var(--muted)] text-sm">
+            Yes. Pro includes API access for search and grade context with stable IDs and rate limits.
+          </div>
+        </details>
+        <details class="group rounded-xl border border-[var(--border)] p-4">
+          <summary class="cursor-pointer font-medium flex items-center justify-between">
+            Can I cancel anytime?
+            <span class="text-[var(--muted)] group-open:rotate-180 smooth">▾</span>
+          </summary>
+          <div class="mt-3 text-[var(--muted)] text-sm">Yes. Plans are month-to-month. Your account downgrades at the end of the billing period.</div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="max-w-6xl mx-auto px-5 pb-12">
+    <div class="h-px bg-[var(--border)] mb-8"></div>
+    <div class="flex flex-col md:flex-row items-center justify-between gap-3 text-sm text-[var(--muted)]">
+      <div class="font-medium text-black">MINTED</div>
+      <div class="flex items-center gap-6">
+        <a class="hover:opacity-70 smooth" href="/search.html">Search</a>
+        <a class="hover:opacity-70 smooth" href="#features">Features</a>
+        <a class="hover:opacity-70 smooth" href="#pricing">Pricing</a>
+        <a class="hover:opacity-70 smooth" href="mailto:hello@minted.co.za">Contact</a>
+      </div>
+      <div>© 2025</div>
+    </div>
+  </footer>
+
+  <script>
+    // Typewriter placeholder: types → pause → adds ... → deletes → next
+    (function(){
+      const el = document.getElementById('qTop');
+      const phrases = ['Search for coins','Krugerrand PF69','1892 Penny','ZAR Shilling 1897'];
+      let i=0,j=0,deleting=false,dots=0,paused=false;
+      const typeMs=42, delMs=26, holdMs=900, dotMs=280;
+      const setPh=t=>el.setAttribute('placeholder',t);
+
+      function type(){
+        const t=phrases[i%phrases.length];
+        if(!deleting && !paused){
+          j++; setPh(t.slice(0,j));
+          if(j>=t.length){ paused=true; setTimeout(()=>{dots=0; addDots();}, holdMs); }
+          else setTimeout(type,typeMs);
+        }
+      }
+      function addDots(){
+        dots=Math.min(3,dots+1);
+        setPh(phrases[i%phrases.length]+'.'.repeat(dots));
+        if(dots<3) setTimeout(addDots,dotMs);
+        else { deleting=true; paused=false; setTimeout(erase,dotMs); }
+      }
+      function erase(){
+        const t=phrases[i%phrases.length];
+        j--; setPh(t.slice(0,Math.max(0,j)));
+        if(j<=0){ deleting=false; i++; setTimeout(type,220); }
+        else setTimeout(erase,delMs);
+      }
+      // Quick focus via '/'
+      window.addEventListener('keydown',e=>{
+        if(e.key==='/' && document.activeElement!==el){ e.preventDefault(); el.focus(); }
+      });
+      setTimeout(type,300);
+    })();
+  </script>
+</body>
+</html>
